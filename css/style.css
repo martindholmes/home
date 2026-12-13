@@ -1,12 +1,11 @@
 @charset "UTF-8";
 /* =============================================================================
- * style_candidate_2.css — candidate design 2: "Slate & Sage"
+ * Design: "Slate & Sage"
  *
  * A framed treatment: a charcoal masthead over the fog photograph, content
  * set on a white card floating on cool grey, and a muted sage-green accent.
  * More structure and more contrast than candidate 1, still restrained.
  *
- * Drop-in replacement for style.css. No HTML or JS changes required.
  * All assets are local (Endings-compliant: no external requests).
  * ========================================================================== */
 
@@ -774,7 +773,7 @@ footer img#endingsLogo:hover {
 
 
 /* =============================================================================
- * 16. Publication filtering — PURE CSS, carried over from style.css unchanged.
+ * 16. Publication filtering — PURE CSS.
  *
  * These must stay last, and nothing above may set `display` on
  * `div#publications > ul > li`: an id in the selector would outrank these
