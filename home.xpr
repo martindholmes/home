@@ -941,6 +941,9 @@
                                 <field name="showInSVGPane">
                                     <Boolean>false</Boolean>
                                 </field>
+                                <field name="showInJSONPane">
+                                    <Boolean>false</Boolean>
+                                </field>
                                 <field name="showInResultSetPane">
                                     <Boolean>false</Boolean>
                                 </field>

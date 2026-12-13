@@ -1,227 +1,787 @@
-/*  Styles for the entire site. No need for SCSS or anything like that;
- *  keep it simple.  */
+@charset "UTF-8";
+/* =============================================================================
+ * style_candidate_2.css — candidate design 2: "Slate & Sage"
+ *
+ * A framed treatment: a charcoal masthead over the fog photograph, content
+ * set on a white card floating on cool grey, and a muted sage-green accent.
+ * More structure and more contrast than candidate 1, still restrained.
+ *
+ * Drop-in replacement for style.css. No HTML or JS changes required.
+ * All assets are local (Endings-compliant: no external requests).
+ * ========================================================================== */
 
-:root{
-  /* Colours adapted from https://abloomdecor.com/charcoal-color-palette/ with thanks! */
-  --main-bg-color: #edeef2;
-  --light-hi-color: #BEB4AE;
-  --mid-hi-color: #80746E;
-  --dark-hi-color: #5e4c43;
-  --light-charcoal-color: #6e717d;
-  --charcoal-color: #45474F;
-  --text-color: #201f20;
-}
- 
+
+/* -----------------------------------------------------------------------------
+ * 1. Fonts
+ *
+ * Both faces share one family name, separated by font-style, so <em> and <q>
+ * get the real italic design instead of a synthesised slant.
+ * -------------------------------------------------------------------------- */
+
 @font-face {
-  font-family: "NotoSansVariableNormal";
+  font-family: "Noto Sans Var";
   src: url("../fonts/NotoSansVariableNormal.woff2") format("woff2 supports variations"),
        url("../fonts/NotoSansVariableNormal.woff2") format("woff2-variations");
-       font-weight: 100 1000;
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
-  font-family: "NotoSansVariableItalic";
+  font-family: "Noto Sans Var";
   src: url("../fonts/NotoSansVariableItalic.woff2") format("woff2 supports variations"),
        url("../fonts/NotoSansVariableItalic.woff2") format("woff2-variations");
-       font-weight: 100 1000;
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
 }
 
-body{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: NotoSansVariableNormal;
-  font-weight: 350;
-  font-stretch: 95%; /* Deprecated in favour of font-width, but the latter is not widely supported yet. */
-  font-width: 95%;
-  background-color: var(--main-bg-color);
-  color: var(--text-color);
-  min-height: 98vh;
-  padding: 0;
+
+/* -----------------------------------------------------------------------------
+ * 2. Design tokens
+ * -------------------------------------------------------------------------- */
+
+:root {
+  /* Ground and surfaces */
+  --ground:       #eceeed;   /* cool grey page ground */
+  --surface:      #ffffff;   /* the content card */
+  --surface-alt:  #f4f6f5;   /* table heads, filter panels, TOC */
+
+  /* Ink */
+  --ink:          #1c2321;   /* body text */
+  --ink-soft:     #474f4c;   /* secondary text */
+  --ink-faint:    #6f7773;   /* meta lines, cell labels */
+
+  /* Accent: muted sage green (5.6:1 on --ground, 6.3:1 on white) */
+  --accent:       #356859;
+  --accent-deep:  #26493f;
+  --accent-wash:  #e4ece9;
+
+  /* Masthead / footer band */
+  --band:         #232b2b;
+  --band-ink:     #e8ebea;
+  --band-ink-dim: #a9b3b0;
+
+  /* Rules */
+  --rule:         #dfe3e1;
+  --rule-strong:  #c2c9c6;
+
+  --measure:      52rem;
+
+  --font-body: "Noto Sans Var", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 3. Base
+ * -------------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
   margin: 0;
-  background: url(../images/tree_heavy_fog.jpg) no-repeat center fixed;
-  background-size: cover;
-  scroll-margin-top: 1rem;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  background-color: var(--ground);
+  color: var(--ink);
+
+  font-family: var(--font-body);
+  font-weight: 360;
+  font-stretch: 97%;
+  font-size: 1.0625rem;
+  line-height: 1.68;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3{
-  font-family: NotoSansVariableItalic;
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+em { font-style: italic; }
+strong { font-weight: 620; }
+
+img { max-width: 100%; height: auto; }
+
+::selection {
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 4. Headings
+ * -------------------------------------------------------------------------- */
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* Site name, reversed out of the masthead. */
+h1 {
+  margin: 0;
+  padding: 0 1.25rem;
+  color: #fff;
   font-weight: 600;
-  padding-left: 1rem;
+  font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
-header{
+/* Page title. */
+h2 {
+  margin: 0 0 1.6rem;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 1.15rem + 1.1vw, 1.9rem);
+  line-height: 1.2;
+}
+
+/* A short accent rule beneath each page title. */
+h2::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.7rem;
+  background: var(--accent);
+}
+
+/* Section titles within the CV. */
+h3 {
+  position: relative;
+  margin: 2.75rem 0 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--accent-deep);
+  font-weight: 620;
+  font-size: 1.22rem;
+  line-height: 1.25;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 5. Masthead and main menu
+ * -------------------------------------------------------------------------- */
+
+header {
   width: 100%;
+  padding: 2.4rem 0 0;
+
+  /* Photograph, dimmed hard so reversed text stays legible. */
+  background-color: var(--band);
+  background-image:
+    linear-gradient(rgba(27, 34, 33, 0.78), rgba(27, 34, 33, 0.86)),
+    url("../images/tree_heavy_fog.jpg");
+  background-position: center 35%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border-bottom: 3px solid var(--accent);
 }
 
-nav{
-  margin: auto;
-  
-  &>ul{
-    list-style-type: none;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    /* background-color: var(--charcoal-color); */
-    background: linear-gradient(90deg, var(--charcoal-color), var(--light-charcoal-color), var(--charcoal-color));
-    margin: auto;
-    padding: 5pt;
-    li{
-      padding: 0.25em;
-      margin: 1pt;
-      border: solid 1pt black;
-      text-align: center;
-      background-color: var(--mid-hi-color);
-      color: white;
-      cursor: pointer;
-      box-shadow: -1pt -1pt var(--light-hi-color);
-      &:hover, &:focus{
-        color: var(--mid-hi-color);
-        background-color: var(--main-bg-color);
-        a{
-          color: var(--mid-hi-color);
-          background-color: var(--main-bg-color);
-          outline: none;
-          &:hover, &:focus{
-            outline: none;
-          }
-        }
-      }
-      &.current, &.current:hover{
-        background-color: var(--text-color);
-        color: white;
-        cursor: text;
-      }
-      a, a:visited, span{
-        color: white;
-        text-decoration: none;
-        padding: 0.2em;
-        &:hover{
-          color: var(--mid-hi-color);
-          background-color: var(--main-bg-color);
-        }
-      }
-    }
-  }
-}
-
-main{
-  flex: 1;
+nav#mainMenu > ul {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0 0.75rem 1.1rem;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  @media (min-width: 40rem){
-    max-width: 60rem;
-    margin: 1rem auto;
-    padding: 0 5rem;
-  }
-  &>div{
-    min-width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    &#publications>ul{
-      max-width: 80vw;
-    }
-  }
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
 }
 
-a, a:visited{
-  color: var(--dark-hi-color);
-  padding: 0.2em;
+nav#mainMenu li {
+  margin: 0;
+  padding: 0;
+}
+
+nav#mainMenu a,
+nav#mainMenu a:visited,
+nav#mainMenu span {
+  display: inline-block;
+  padding: 0.4em 0.95em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--band-ink);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+nav#mainMenu a:hover,
+nav#mainMenu a:focus {
+  background: var(--surface);
+  border-color: var(--surface);
+  color: var(--accent-deep);
+  outline: none;
+}
+
+nav#mainMenu a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The page you are on. */
+nav#mainMenu li.current span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 560;
+  cursor: text;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 6. Main column — a card on the grey ground
+ * -------------------------------------------------------------------------- */
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--measure);
+  margin: 2.25rem auto 3rem;
+  padding: 2.5rem 2.75rem 2.75rem;
+
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(28, 35, 33, 0.05),
+              0 6px 18px rgba(28, 35, 33, 0.06);
+}
+
+/* The "Last revision" line on the CV. */
+main > p {
+  margin-top: -0.8rem;
+  margin-bottom: 2rem;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+}
+
+main > div { width: 100%; }
+
+
+/* -----------------------------------------------------------------------------
+ * 7. Links
+ * -------------------------------------------------------------------------- */
+
+a,
+a:visited {
+  color: var(--accent);
   overflow-wrap: break-word;
-  &:hover, &:focus{
-    color: var(--text-color);
-    background-color: white;
-    outline: solid 1pt var(--light-charcoal-color);
-  }
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-footer{
+a:hover,
+a:focus {
+  color: var(--accent-deep);
+  background: var(--accent-wash);
+  text-decoration-color: currentColor;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 8. Lists
+ * -------------------------------------------------------------------------- */
+
+main ul {
+  margin: 0 0 1.25em;
+  padding-left: 1.3em;
+}
+
+main li {
+  margin-bottom: 0.45em;
+}
+
+main li::marker {
+  color: var(--accent);
+}
+
+/* In-page table of contents at the top of the CV. */
+ul#nav {
+  list-style: none;
+  margin: 0 0 2.5rem;
+  padding: 1.1rem 1.4rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  columns: 2;
+  column-gap: 2rem;
+  font-size: 0.94rem;
+}
+
+ul#nav li {
+  margin: 0 0 0.35em;
+  break-inside: avoid;
+}
+
+ul#nav a,
+ul#nav a:visited {
+  color: var(--accent-deep);
+  text-decoration: none;
+}
+
+ul#nav a:hover,
+ul#nav a:focus {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 9. Tables
+ * -------------------------------------------------------------------------- */
+
+table {
+  width: 100%;
+  margin: 0 0 1.75rem;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+table thead td {
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+  font-weight: 650;
   font-size: 0.8rem;
-  @media (min-width: 40rem){
-    width: 100%;
-  }
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  padding: 0.6em;
+  border-bottom: 2px solid var(--accent);
+}
+
+table tbody td {
+  padding: 0.65em 0.6em;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #fafbfb;
+}
+
+/* Contact details at the head of the CV. */
+table.contact {
+  max-width: 34rem;
+  margin-bottom: 1rem;
+}
+
+/* The :nth-child selector matches the zebra rule above, so that the contact
+   table opts out of striping rather than losing to it on specificity. */
+table.contact td,
+table.contact tbody tr:nth-child(even) td {
+  border-bottom: none;
+  background: none;
+  padding: 0.25em 0.7em 0.25em 0;
+}
+
+table.contact td.label {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 620;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 10. Publications and presentations
+ * -------------------------------------------------------------------------- */
+
+div#publications > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* NOTE: deliberately no `display` property on these items — the filters below
+   hide them with display:none, and an id-bearing selector here would outrank
+   those rules and break the filtering. */
+div#publications > ul > li {
+  margin: 0;
+  padding: 0.9em 0 0.9em 1.1rem;
+  border-bottom: 1px solid var(--rule);
+  border-left: 3px solid transparent;
+}
+
+div#publications > ul > li:hover {
+  border-left-color: var(--rule-strong);
+  background: var(--surface-alt);
+}
+
+span.publicationTitle {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+q {
+  quotes: "\201C" "\201D" "\2018" "\2019";
+}
+
+/* Periodical titles and similar, tagged in the source. */
+span[data-nametype] {
+  font-style: italic;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 11. Publication filters
+ *
+ * script.js appends a further fieldset here holding the live item count.
+ * -------------------------------------------------------------------------- */
+
+div.filters {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  margin: 0 0 1.75rem;
+  padding: 1rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+div.filters fieldset {
+  flex: 1 1 11rem;
+  margin: 0;
+  padding: 0.5rem 0.9rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+
+div.filters legend {
+  padding: 0 0.4em;
+  color: var(--accent-deep);
+  font-weight: 650;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+div.filters input[type="radio"] {
+  accent-color: var(--accent);
+  margin: 0 0.45em 0 0;
+  vertical-align: baseline;
+}
+
+div.filters label {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+div.filters label:hover {
+  color: var(--accent-deep);
+}
+
+/* The running total, injected by script.js. */
+div.filters #itemCount {
+  display: block;
+  padding-top: 0.1em;
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 12. Linked-to sections
+ * -------------------------------------------------------------------------- */
+
+:target {
+  scroll-margin-top: 1.5rem;
+}
+
+main > div:target {
+  margin: 0 -1.25rem;
+  padding: 0.25rem 1.25rem 0.75rem;
+  background: var(--accent-wash);
+  border-radius: 2px;
+}
+
+main > div:target > h3 {
+  margin-top: 1.5rem;
+  border-bottom-color: var(--accent);
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 13. Footer
+ * -------------------------------------------------------------------------- */
+
+footer {
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+  padding: 1.75rem 1.5rem 2rem;
+  background: var(--band);
+  border-top: 3px solid var(--accent);
+
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  margin: auto;
-  padding: 0.5rem;
-  border-top: 1pt solid var(--mid-hi-color);
-  p{
-    margin: 0.1em 1em;
-    &#buildInfo{
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
-    }
-  }
-  img.footerIcon{
-    width: 1.5em; 
-    height: 1.5em; 
-    margin: 0.5em;
-    display: inline-block;
-  }
+
+  font-size: 0.82rem;
+  color: var(--band-ink-dim);
 }
 
-table{
-  border-collapse: separate;
-  border-spacing: 0;
-  thead{
-    font-weight: 600;
-    font-family: NotoSansVariableItalic;
-  }
-  td{
-    border-style: solid;
-    border-width: 1pt 0;
-    border-color: var(--light-hi-color);
-    padding: 0.25em;
-  }
+footer p {
+  margin: 0.15em 0;
 }
 
-ul>li>a, nav>ul>li>span{
-  letter-spacing: 0.25px;
+footer a,
+footer a:visited {
+  color: var(--band-ink);
+  text-decoration-color: rgba(232, 235, 234, 0.4);
 }
 
-div#publications, div:target{
-  ul>li{
-    margin-top: 0.5em;
-    span.publicationTitle{
-      font-weight: 600;
-    }
-  }
+footer a:hover,
+footer a:focus {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration-color: currentColor;
 }
 
-/* Outline things pointed at. */
-*:target{
-  outline: solid 2pt var(--dark-hi-color);
-  scroll-margin-top: 1rem;
-  margin-top: 1rem;
-  &>h3{
-    margin-top: 0;
-    min-width: 98%
-  }
-  &+td{
-    padding-left: 0.5em;
-  }
-}
-
-/* Form controls in the CV. */
-div.filters{
+footer p#buildInfo {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: center;
-  gap: 0.25em;
-  padding: 1em;
+  flex-flow: row nowrap;
+  align-items: center;
 }
 
-/* Now the code to make the hiding and showing work. It's 
-   actually just hiding. */
+footer img.footerIcon {
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.6em;
+  display: inline-block;
+  opacity: 0.85;
+}
+
+footer img#endingsLogo {
+  width: auto;
+  height: 3.2rem;
+  margin-top: 1rem;
+  opacity: 0.7;
+}
+
+footer img#endingsLogo:hover {
+  opacity: 1;
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 14. Narrow screens
+ * -------------------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+
+  body { font-size: 1rem; }
+
+  header { padding-top: 1.75rem; }
+
+  main {
+    margin: 0 0 0;
+    padding: 1.75rem 1.25rem 2rem;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    box-shadow: none;
+    max-width: none;
+  }
+
+  nav#mainMenu > ul {
+    margin-top: 1.2rem;
+    font-size: 0.88rem;
+  }
+
+  ul#nav { columns: 1; }
+
+  main > div:target {
+    margin: 0 -1.25rem;
+    padding: 0.25rem 1rem 0.75rem;
+  }
+
+  div.filters {
+    padding: 0.75rem;
+  }
+
+  div.filters fieldset { flex: 1 1 100%; }
+
+  div.filters #itemCount {
+    display: inline-block;
+    font-size: 1.5rem;
+  }
+
+  /* Tables become stacked records; each cell is labelled from its
+     title attribute, so the column headings can be dropped. */
+  table,
+  table tbody,
+  table tr,
+  table td {
+    display: block;
+    width: auto;
+  }
+
+  table thead { display: none; }
+
+  table tbody tr {
+    margin-bottom: 0.75em;
+    padding: 0.75em 0.8em;
+    background: var(--surface-alt);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+  }
+
+  table tbody tr:nth-child(even) td { background: none; }
+
+  table tbody td {
+    padding: 0.1em 0 0.4em;
+    border-bottom: none;
+  }
+
+  /* Cells with nothing in them add no information once stacked. */
+  table tbody td:empty { display: none; }
+
+  table tbody td[title]::before {
+    content: attr(title);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  table.contact tbody tr {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  table.contact td.label {
+    width: auto;
+    padding-top: 0.6em;
+  }
+}
+
+@media (max-width: 30rem) {
+  main { padding: 1.5rem 1rem 1.75rem; }
+
+  h3 { font-size: 1.1rem; }
+
+  div#publications > ul > li {
+    padding-left: 0.7rem;
+  }
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 15. Print — the CV is the page most likely to be printed.
+ * -------------------------------------------------------------------------- */
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+  }
+
+  header {
+    background: none;
+    border-bottom: 1pt solid #000;
+    padding-top: 0;
+  }
+
+  h1 {
+    color: #000;
+    text-shadow: none;
+  }
+
+  nav#mainMenu,
+  div.filters,
+  footer img#endingsLogo {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  footer {
+    background: none;
+    color: #000;
+    border-top: 1pt solid #000;
+  }
+
+  footer a, footer a:visited,
+  a, a:visited {
+    color: #000;
+    text-decoration: none;
+  }
+
+  table thead td {
+    background: none;
+    border-bottom: 1pt solid #000;
+  }
+
+  table tbody tr:nth-child(even) td { background: none; }
+
+  h3 { break-after: avoid; }
+
+  table tr,
+  div#publications > ul > li {
+    break-inside: avoid;
+  }
+}
+
+
+/* =============================================================================
+ * 16. Publication filtering — PURE CSS, carried over from style.css unchanged.
+ *
+ * These must stay last, and nothing above may set `display` on
+ * `div#publications > ul > li`: an id in the selector would outrank these
+ * rules and the filters would silently stop working. script.js counts the
+ * surviving items with checkVisibility(), which only sees display:none.
+ * ========================================================================== */
+
 /* Authorship. */
 div:has(input[id='authorshipSolo']:checked) ul>li:not([data-solo]){
   display: none;
@@ -229,6 +789,7 @@ div:has(input[id='authorshipSolo']:checked) ul>li:not([data-solo]){
 div:has(input[id='authorshipCo']:checked) ul>li[data-solo]{
   display: none;
 }
+
 /* Publication type. */
 div:has(input[id='pubTypeArticle']:checked) ul>li:not([data-article]){
   display: none;
@@ -245,75 +806,11 @@ div:has(input[id='pubTypePresentation']:checked) ul>li:not([data-presentation]){
 div:has(input[id='pubTypeSoftware']:checked) ul>li:not([data-software]){
   display: none;
 }
+
+/* Peer review. */
 div:has(input[id='peerReviewYes']:checked) ul>li:not([data-peer-reviewed]){
   display: none;
 }
 div:has(input[id='peerReviewNo']:checked) ul>li[data-peer-reviewed]{
   display: none;
 }
-
-/* I know we should be styling mobile-first, and at some point
-   I'll do that, but for now I'm adding overrides for mobile. */
-
-@media (max-width: 40rem) {
-  main{
-    max-width: 38rem;
-    margin: 1rem;
-    padding: 0;
-  }
-  ul{
-    padding-left: 0.2em;
-  }
-  div:target{
-    ul{
-      list-style-type: none;
-    }
-  }
-  table{
-    max-width: 96%;
-    thead{
-      display: none;
-    }
-    tr{
-      display: list;
-      list-style-type: none;
-      td{
-        display: list-item;
-        border-style: none;
-        &:first-of-type{
-          border-top-style: solid;
-        }
-        &:last-of-type{
-          border-bottom-style: solid;
-        }
-        &:before{
-          content: attr(title);
-          padding-right: 0.25rem;
-          font-variant: small-caps;
-          font-size: 0.9rem;
-          display: block;
-          font-weight: 650;
-        }
-        &:target+td{
-          padding-left: 0.25em;
-        }
-      }
-    }
-  } 
-}
-
-@media (max-width: 30rem) {
-  main{
-    max-width: 20rem;
-    margin: 0.5rem;
-    h3{
-      background-color: var(--charcoal-color);
-      color: var(--main-bg-color);
-      padding: 0.25em;
-    }
-    div{
-      max-width: 100%;
-    }
-  }
-}
-
